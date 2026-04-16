@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyllabAI — AI-Powered Academic Calendar</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-index">
+
+  <header class="header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-icon">&#x1F4DA;</span>
+        <span class="logo-text">SyllabAI</span>
+      </div>
+      <p class="tagline">Upload your syllabi. Get your entire semester organized in seconds.</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+
+      {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <!-- Upload area -->
+      <section class="upload-section">
+        <div class="upload-box" id="uploadBox">
+          <div class="upload-icon">&#x1F4C4;</div>
+          <h2 class="upload-title">Drop your syllabi here</h2>
+          <p class="upload-sub">or <label for="fileInput" class="file-label">browse files</label></p>
+          <p class="upload-hint">PDF format &nbsp;·&nbsp; Multiple files supported &nbsp;·&nbsp; All syllabus layouts</p>
+          <input type="file" id="fileInput" accept=".pdf" multiple hidden>
+        </div>
+
+        <!-- Selected files list -->
+        <div class="file-list" id="fileList" hidden>
+          <h3 class="file-list-title">Ready to parse:</h3>
+          <ul id="fileItems" class="file-items"></ul>
+          <div class="upload-actions">
+            <button class="btn btn-ghost" id="clearBtn">Clear</button>
+            <button class="btn btn-primary" id="processBtn">
+              <span>&#x1F680;</span> Parse Syllabi
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress state -->
+        <div class="progress-section" id="progressSection" hidden>
+          <div class="progress-spinner"></div>
+          <h3>Reading your syllabi&hellip;</h3>
+          <p class="progress-sub">Claude AI is extracting every deadline</p>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-detail" id="progressDetail">Processing file 1…</p>
+        </div>
+
+        <!-- Error state -->
+        <div class="error-section" id="errorSection" hidden>
+          <div class="error-icon">&#x26A0;</div>
+          <h3>Something went wrong</h3>
+          <p id="errorMessage" class="error-message"></p>
+          <button class="btn btn-outline" id="retryBtn">Try Again</button>
+        </div>
+      </section>
+
+      <!-- Feature cards -->
+      <section class="features">
+        <div class="feature-card">
+          <div class="feature-icon">&#x1F916;</div>
+          <h3>AI Extraction</h3>
+          <p>Claude reads every format — tables, prose, footnotes — and extracts every deadline.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x1F4C5;</div>
+          <h3>Unified Calendar</h3>
+          <p>All courses in one color-coded view, prioritized by academic weight.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x26A0;&#xFE0F;</div>
+          <h3>Conflict Alerts</h3>
+          <p>Flags weeks where multiple high-stakes deadlines cluster across courses.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x1F4E4;</div>
+          <h3>Calendar Export</h3>
+          <p>One-click export to Google Calendar, Apple Calendar, or Outlook.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

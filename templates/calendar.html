@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyllabAI — Your Semester Calendar</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+</head>
+<body class="page-calendar">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <a href="/" class="topbar-logo">
+      <span>&#x1F4DA;</span> SyllabAI
+    </a>
+    <div class="topbar-actions">
+      <a href="/export.ics" class="btn btn-secondary" title="Download .ics file, then import in Google Calendar">
+        &#x1F4E4; Export to Calendar
+      </a>
+      <a href="/" class="btn btn-outline">&#x2B; Upload More</a>
+    </div>
+  </header>
+
+  <div class="app-layout">
+
+    <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num">{{ stats.total_events }}</div>
+          <div class="stat-lbl">Total Events</div>
+        </div>
+        <div class="stat-card stat-red">
+          <div class="stat-num">{{ stats.high_weight }}</div>
+          <div class="stat-lbl">High-Stakes</div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-num">{{ stats.conflict_weeks }}</div>
+          <div class="stat-lbl">Conflict Weeks</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-num">{{ stats.with_dates }}</div>
+          <div class="stat-lbl">Dated Events</div>
+        </div>
+      </div>
+
+      <!-- Courses -->
+      <div class="sidebar-block">
+        <h3 class="sidebar-heading">Courses Parsed</h3>
+        {% for s in syllabi %}
+        <div class="course-row">
+          <div class="course-name">{{ s.course_code or s.course_name }}</div>
+          <div class="course-meta">{{ s.event_count }} events &nbsp;&middot;&nbsp; {{ s.instructor }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Legend -->
+      <div class="sidebar-block">
+        <h3 class="sidebar-heading">Legend</h3>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="dot" style="background:#E53935"></span>Exam</div>
+          <div class="legend-item"><span class="dot" style="background:#F4511E"></span>Project</div>
+          <div class="legend-item"><span class="dot" style="background:#1E88E5"></span>Assignment</div>
+          <div class="legend-item"><span class="dot" style="background:#8E24AA"></span>Quiz</div>
+          <div class="legend-item"><span class="dot" style="background:#43A047"></span>Reading</div>
+          <div class="legend-item"><span class="dot" style="background:#00ACC1"></span>Lab</div>
+        </div>
+      </div>
+
+      <!-- Conflict weeks -->
+      {% if conflicts %}
+      <div class="sidebar-block">
+        <h3 class="sidebar-heading conflict-heading">
+          &#x26A0; Conflict Weeks ({{ conflicts|length }})
+        </h3>
+        {% for c in conflicts %}
+        <div class="conflict-card conflict-{{ c.severity }}">
+          <div class="conflict-week-label">{{ c.week_label }}</div>
+          <div class="conflict-summary">
+            {% if c.high_weight_count > 0 %}
+              {{ c.high_weight_count }} high-stakes &nbsp;&middot;&nbsp;
+            {% endif %}
+            {{ c.total_events }} total events
+          </div>
+          {% for ev in c.events %}
+          <div class="conflict-event">
+            <span class="conflict-badge conflict-badge-{{ ev.type }}">{{ ev.type }}</span>
+            <span class="conflict-event-name">{{ ev.name }}</span>
+            <span class="conflict-event-course">({{ ev.course }})</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="sidebar-block">
+        <div class="no-conflicts">
+          <span>&#x2705;</span> No conflict weeks detected!
+        </div>
+      </div>
+      {% endif %}
+
+    </aside>
+
+    <!-- ── Calendar ──────────────────────────────────────────────────────── -->
+    <main class="calendar-main">
+      <div id="calendar"></div>
+    </main>
+
+  </div>
+
+  <!-- Event detail modal -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal">
+      <button class="modal-close" id="modalClose">&#x2715;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Inject conflict data for JS -->
+  <script>
+    const CONFLICTS = {{ conflicts | tojson }};
+  </script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
